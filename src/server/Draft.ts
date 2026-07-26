@@ -35,6 +35,15 @@ export abstract class Draft {
   protected abstract endRound(): void;
 
   /**
+   * Pipelined draft: players draft independently instead of every round waiting
+   * for the slowest player. A player's next hand depends only on their immediate
+   * upstream neighbor, so faster players can get several picks ahead.
+   */
+  protected pipelined(): boolean {
+    return this.game.gameOptions.pipelinedDraft;
+  }
+
+  /**
    * Start an entire draft iteration (or draft round). Saves the game, sets all the cards up, and asks players to make their first choice.
    *
    * When save is true or unspecified, the game is saved after set-up. It is not appropriate to save when restoring a game.
@@ -45,6 +54,10 @@ export abstract class Draft {
     if (this.game.draftRound === 1) {
       for (const player of this.game.players) {
         arrays.push(this.draw(player));
+        if (this.pipelined()) {
+          player.draftRound = 1;
+          player.draftQueue = [];
+        }
       }
     } else {
       arrays.push(...this.game.players.map((player) => player.draftHand));
@@ -83,6 +96,21 @@ export abstract class Draft {
     // When restoring drafting, it might be that nothing was dealt yet.
     if (!players.some((p) => p.needsToDraft !== undefined)) {
       this.startDraft(false);
+      return;
+    }
+
+    if (this.pipelined()) {
+      // A player only ever has a pending prompt (needsToDraft === true) or is fully
+      // done (undefined). If they're idle (false), their queue is already empty --
+      // onCardDraftedPipelined always drains a recipient's queue before saving.
+      for (const player of players) {
+        if (player.needsToDraft === true) {
+          this.askPlayerToDraft(player, false);
+        }
+      }
+      if (players.every((p) => p.needsToDraft === undefined)) {
+        this.endRound();
+      }
       return;
     }
 
@@ -158,10 +186,53 @@ export abstract class Draft {
           player.draftedCards.push(card);
           inplaceRemove(player.draftHand, card);
         }
-        this.onCardDrafted(player);
+        if (this.pipelined()) {
+          this.onCardDraftedPipelined(player);
+        } else {
+          this.onCardDrafted(player);
+        }
         return undefined;
       }),
     );
+  }
+
+  /**
+   * Pipelined draft: hand this player's leftover cards to their neighbor's queue,
+   * then let both this player and that neighbor advance if they have a hand waiting.
+   */
+  private onCardDraftedPipelined(player: IPlayer): void {
+    player.needsToDraft = false;
+    this.givingTo(player).draftQueue.push(copyAndEmpty(player.draftHand));
+
+    this.advance(player);
+    this.advance(this.givingTo(player));
+
+    if (this.game.players.every((p) => p.needsToDraft === undefined)) {
+      this.endRound();
+    } else {
+      this.game.save();
+    }
+  }
+
+  /** Pipelined draft: if this player is idle and has a hand waiting in their queue, start their next round. */
+  private advance(player: IPlayer): void {
+    if (player.needsToDraft !== false) {
+      return;
+    }
+    const nextHand = player.draftQueue.shift();
+    if (nextHand === undefined) {
+      return;
+    }
+    player.draftRound++;
+    if (nextHand.length <= this.cardsToKeep(player)) {
+      // Nothing to choose: keep the whole stack, and there's nothing left to pass on.
+      player.draftedCards.push(...nextHand);
+      player.needsToDraft = undefined;
+      return;
+    }
+    player.draftHand = nextHand;
+    player.needsToDraft = true;
+    this.askPlayerToDraft(player, false);
   }
 
   /** Called when a player has chosen a card to draft. */
@@ -221,7 +292,8 @@ class StandardDraft extends Draft {
   }
 
   override cardsToKeep(player: IPlayer): number {
-    if (this.game.draftRound === 1) {
+    const draftRound = this.pipelined() ? player.draftRound : this.game.draftRound;
+    if (draftRound === 1) {
       if (LunaProjectOffice.isActive(player)) {
         return 2;
       }

@@ -121,6 +121,10 @@ export interface IPlayer {
   draftedCards: Array<IProjectCard>;
   /** true when this player is drafting, false when player is not, undefined when there is no draft phase. */
   needsToDraft?: boolean;
+  /** Pipelined draft only: hands passed to this player that are waiting to be picked from, in arrival order. */
+  draftQueue: Array<Array<IProjectCard>>;
+  /** Pipelined draft only: which draft round this player has reached, independent of other players. */
+  draftRound: number;
 
   timer: Timer;
 

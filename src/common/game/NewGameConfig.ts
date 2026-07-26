@@ -61,6 +61,7 @@ export interface NewGameConfig {
   initialDraft: boolean; // initialDraftVariant: boolean;
   preludeDraftVariant: boolean;
   ceosDraftVariant: boolean;
+  pipelinedDraft: boolean;
   startingCorporations: number;
   shuffleMapOption: boolean;
   randomMA: RandomMAOptionType;

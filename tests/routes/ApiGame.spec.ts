@@ -84,6 +84,7 @@ describe('ApiGame', () => {
           'includeFanMA': false,
           'initialDraftVariant': false,
           'ceosDraftVariant': false,
+          'pipelinedDraft': false,
           'politicalAgendasExtension': 'Standard',
           'preludeDraftVariant': false,
           'randomMA': 'No randomization',

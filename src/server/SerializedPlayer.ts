@@ -38,6 +38,9 @@ export interface SerializedPlayer extends DeprecatedFields{
   deltaProject?: DeltaProjectPlayerModel;
   draftedCards: Array<CardName>;
   draftHand: Array<CardName>,
+  /** Pipelined draft only. Absent/undefined for games saved before this feature or not using it. */
+  draftQueue?: Array<Array<CardName>>;
+  draftRound?: number;
   energy: number;
   energyProduction: number;
   fleetSize: number;

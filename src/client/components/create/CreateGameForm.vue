@@ -365,6 +365,13 @@
                                     <span v-i18n>Initial Draft variant</span>&nbsp;<a :href="wikiUrls.initialDraft" class="tooltip" v-i18n data-tooltip="Link opens in a new tab/window" target="_blank">&#9432;</a>
                                 </label>
                                 </div>
+
+                                <div v-if="draftVariant || initialDraft">
+                                <input type="checkbox" name="pipelinedDraft" v-model="pipelinedDraft" id="pipelinedDraft-checkbox">
+                                <label for="pipelinedDraft-checkbox">
+                                    <span v-i18n>Pipelined draft (don't wait for slow players)</span>
+                                </label>
+                                </div>
                             </div>
                             <div class="create-game-page-column-row" v-if="initialDraft">
                               <div v-if="expansions.prelude">
@@ -1231,6 +1238,7 @@ export default defineComponent({
         soloTR,
         clonedGamedId,
         initialDraft,
+        pipelinedDraft: this.pipelinedDraft,
         preludeDraftVariant: this.preludeDraftVariant ?? false,
         ceosDraftVariant: this.ceosDraftVariant ?? false,
         randomMA,

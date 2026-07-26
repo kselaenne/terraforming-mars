@@ -140,6 +140,8 @@ export class Player implements IPlayer {
   public draftHand: Array<IProjectCard> = [];
   public cardCost: number = constants.CARD_COST;
   public needsToDraft?: boolean;
+  public draftQueue: Array<Array<IProjectCard>> = [];
+  public draftRound: number = 1;
 
   public timer: Timer = Timer.newInstance();
   public autopass = false;
@@ -1844,6 +1846,8 @@ export class Player implements IPlayer {
       underworldData: this.underworldData,
       alliedParty: this._alliedParty,
       draftHand: this.draftHand.map(toName),
+      draftQueue: this.draftQueue.map((hand) => hand.map(toName)),
+      draftRound: this.draftRound,
       autoPass: this.autopass,
       globalParameterSteps: this.globalParameterSteps,
     };
@@ -1937,6 +1941,8 @@ export class Player implements IPlayer {
     }
 
     player.draftHand = cardsFromJSON(d.draftHand);
+    player.draftQueue = (d.draftQueue ?? []).map(cardsFromJSON);
+    player.draftRound = d.draftRound ?? 1;
     if (d.globalParameterSteps) {
       player.globalParameterSteps = {...DEFAULT_GLOBAL_PARAMETER_STEPS, ...d.globalParameterSteps};
     }

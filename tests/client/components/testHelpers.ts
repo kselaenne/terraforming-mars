@@ -57,6 +57,7 @@ export function fakeGameOptionsModel(overrides?: RecursivePartial<GameOptionsMod
     initialDraftVariant: false,
     preludeDraftVariant: false,
     ceosDraftVariant: false,
+    pipelinedDraft: false,
     politicalAgendasExtension: 'Standard',
     removeNegativeGlobalEvents: false,
     showOtherPlayersVP: false,

@@ -91,6 +91,7 @@ describe('ApiCreateGame', () => {
         modularMA: false,
         draftVariant: false,
         initialDraft: false,
+        pipelinedDraft: false,
         preludeDraftVariant: false,
         ceosDraftVariant: false,
         startingCorporations: 0,

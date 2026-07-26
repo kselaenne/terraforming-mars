@@ -19,6 +19,7 @@ export type GameOptionsModel = {
   initialDraftVariant: boolean,
   preludeDraftVariant: boolean,
   ceosDraftVariant: boolean,
+  pipelinedDraft: boolean,
   politicalAgendasExtension: AgendaStyle,
   removeNegativeGlobalEvents: boolean,
   showOtherPlayersVP: boolean,

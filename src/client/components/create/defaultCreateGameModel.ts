@@ -20,6 +20,7 @@ export function defaultCreateGameModel(): CreateGameModel {
     ],
     expansions: {...DEFAULT_EXPANSIONS},
     draftVariant: true,
+    pipelinedDraft: false,
     initialDraft: false,
     randomMA: RandomMAOptionType.NONE,
     modularMA: false,

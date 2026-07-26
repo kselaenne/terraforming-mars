@@ -47,6 +47,7 @@
               <div v-if="gameOptions.draftVariant" class="game-config generic" v-i18n>Research phase</div>
               <div v-if="!gameOptions.initialDraftVariant && !gameOptions.draftVariant" class="game-config generic" v-i18n>Off</div>
               <div v-if="gameOptions.preludeDraftVariant">Prelude</div>
+              <div v-if="gameOptions.pipelinedDraft" class="game-config generic" v-i18n>Pipelined</div>
             </li>
 
             <li v-if="gameOptions.escapeVelocity !== undefined">

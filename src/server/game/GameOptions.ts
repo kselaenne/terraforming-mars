@@ -47,6 +47,8 @@ export type GameOptions = {
   initialDraftVariant: boolean;
   preludeDraftVariant: boolean;
   ceosDraftVariant: boolean;
+  /** Players draft independently instead of waiting for everyone to finish each round. */
+  pipelinedDraft: boolean;
   // corporationsDraft: boolean;
   startingCorporations: number;
   shuffleMapOption: boolean;
@@ -123,6 +125,7 @@ export const DEFAULT_GAME_OPTIONS: GameOptions = {
   politicalAgendasExtension: 'Standard',
   preludeDraftVariant: false,
   ceosDraftVariant: false,
+  pipelinedDraft: false,
   preludeExtension: false,
   prelude2Expansion: false,
   promoCardsOption: false,
